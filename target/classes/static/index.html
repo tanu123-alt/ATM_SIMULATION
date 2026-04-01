@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G-Bank ATM Simulation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="atm-machine">
+    <!-- Brand -->
+    <div class="atm-brand">
+        <div class="brand-logo">💳</div>
+        <div class="brand-text"><h1>G-BANK</h1><span>24H ATM SERVICE</span></div>
+    </div>
+
+    <!-- Screen + Side Buttons Layout -->
+    <div class="atm-mid">
+
+        <!-- LEFT LABELED BUTTONS -->
+        <div class="side-panel left-panel">
+            <div class="labeled-btn-group" id="leftBtnGroup">
+                <div class="labeled-btn" id="lbtn0">
+                    <span class="btn-label" id="lblL0"></span>
+                    <button class="hw-btn" id="btnL0"></button>
+                    <span class="btn-arrow">►</span>
+                </div>
+                <div class="labeled-btn" id="lbtn1">
+                    <span class="btn-label" id="lblL1"></span>
+                    <button class="hw-btn" id="btnL1"></button>
+                    <span class="btn-arrow">►</span>
+                </div>
+                <div class="labeled-btn" id="lbtn2">
+                    <span class="btn-label" id="lblL2"></span>
+                    <button class="hw-btn" id="btnL2"></button>
+                    <span class="btn-arrow">►</span>
+                </div>
+                <div class="labeled-btn" id="lbtn3">
+                    <span class="btn-label" id="lblL3"></span>
+                    <button class="hw-btn" id="btnL3"></button>
+                    <span class="btn-arrow">►</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN -->
+        <div class="screen-bezel">
+            <div class="screen" id="mainScreen">
+
+                <div id="loginView" class="view active">
+                    <div class="scr-header">WELCOME — PLEASE LOGIN</div>
+                    <div class="scr-body">
+                        <div class="field-group">
+                            <label>ACCOUNT NUMBER</label>
+                            <div class="display-input" id="custDisplay">_</div>
+                        </div>
+                        <div class="field-group">
+                            <label>PIN CODE</label>
+                            <div class="display-input" id="pinDisplay">_</div>
+                        </div>
+                        <div class="hint-text">Use keypad below ↓ then press ENTER</div>
+                        <div class="error-line" id="loginError"></div>
+                        <div class="demo-hint">Demo Accounts: <b>1001</b> PIN <b>1234</b> &nbsp;|&nbsp; <b>2001</b> PIN <b>5678</b></div>
+                    </div>
+                </div>
+
+                <!-- ACCOUNT SELECT -->
+                <div id="accountSelectView" class="view hidden">
+                    <div class="scr-header">SELECT ACCOUNT</div>
+                    <div class="scr-body">
+                        <div class="welcome-msg">Welcome, <span id="custName"></span>!</div>
+                        <div class="menu-btns" id="acctMenuBtns"></div>
+                        <div class="scr-footer-btn right" id="acctLogout" onclick="logout()">✕ LOGOUT</div>
+                    </div>
+                </div>
+
+                <!-- MAIN DASHBOARD -->
+                <div id="dashboardView" class="view hidden">
+                    <div class="scr-header">
+                        MAIN MENU &nbsp;|&nbsp; <span id="displayAct" style="color:#7dd3fc;"></span>
+                        <span id="displayBal" style="float:right; color:#4ade80;"></span>
+                    </div>
+                    <div class="scr-body">
+                        <div class="menu-btns">
+                            <button class="menu-item" onclick="startAction('withdraw')">💵 WITHDRAW CASH</button>
+                            <button class="menu-item" onclick="startAction('deposit')">📥 DEPOSIT CASH</button>
+                            <button class="menu-item" onclick="showBalance()">📊 CHECK BALANCE</button>
+                            <button class="menu-item" onclick="showHistory()">🧾 TRANSACTION HISTORY</button>
+                            <button class="menu-item" onclick="openPinChange()">🔐 CHANGE PIN</button>
+                            <button class="menu-item danger" onclick="goBack()">⬅ SWITCH ACCOUNT</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BALANCE -->
+                <div id="balanceView" class="view hidden">
+                    <div class="scr-header">BALANCE ENQUIRY</div>
+                    <div class="scr-body center-body">
+                        <div class="balance-card">
+                            <p>AVAILABLE BALANCE</p>
+                            <h2 id="balanceAmt">$0.00</h2>
+                        </div>
+                        <div class="limit-row">
+                            <span>WITHDRAWN TODAY</span>
+                            <span id="dailyUsed">$0.00</span>
+                        </div>
+                        <div class="limit-row">
+                            <span>DAILY LIMIT</span>
+                            <span id="dailyLimit">$0.00</span>
+                        </div>
+                        <button class="menu-item" style="margin-top:12px;" onclick="goBack()">⬅ BACK TO MENU</button>
+                    </div>
+                </div>
+
+                <!-- AMOUNT INPUT -->
+                <div id="amountView" class="view hidden">
+                    <div class="scr-header" id="amountTitle">ENTER AMOUNT</div>
+                    <div class="scr-body center-body">
+                        <p>KEY IN AMOUNT USING NUMPAD BELOW</p>
+                        <div class="display-input large-input" id="amountDisplay">$0.00</div>
+                        <div class="error-line" id="amountError"></div>
+                        <div style="display:flex; gap:10px; margin-top:14px;">
+                            <button class="menu-item danger" style="flex:1;" onclick="goBack()">✕ CANCEL</button>
+                            <button class="menu-item success" style="flex:1;" id="confirmAmountBtn">✓ CONFIRM</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHANGE PIN -->
+                <div id="pinChangeView" class="view hidden">
+                    <div class="scr-header">CHANGE PIN</div>
+                    <div class="scr-body center-body">
+                        <p id="pinChangeLabel">ENTER CURRENT PIN</p>
+                        <div class="display-input" id="pinChangeDisplay">_</div>
+                        <div class="error-line" id="pinChangeError"></div>
+                        <div style="display:flex; gap:10px; margin-top:14px;">
+                            <button class="menu-item danger" style="flex:1;" onclick="goBack()">✕ CANCEL</button>
+                            <button class="menu-item success" style="flex:1;" id="confirmPinBtn">✓ NEXT</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HISTORY -->
+                <div id="historyView" class="view hidden">
+                    <div class="scr-header">LAST 5 TRANSACTIONS</div>
+                    <div class="scr-body" id="historyBody" style="overflow:hidden;">
+                        <div id="historyList"></div>
+                        <button class="menu-item" style="margin-top:8px;" onclick="goBack()">⬅ BACK</button>
+                    </div>
+                </div>
+
+                <!-- MESSAGE -->
+                <div id="messageView" class="view hidden">
+                    <div class="scr-header" id="msgTitle">PROCESSING</div>
+                    <div class="scr-body center-body">
+                        <div id="msgIcon" style="font-size:36px; margin-bottom:8px;"></div>
+                        <p id="msgBody" style="font-size:14px; font-weight:bold;"></p>
+                        <p id="msgSub" style="font-size:11px; color:#94a3b8; margin-top:6px;"></p>
+                        <div id="msgActions" style="margin-top:12px;"></div>
+                    </div>
+                </div>
+
+            </div><!-- /screen -->
+        </div>
+
+        <!-- RIGHT LABELED BUTTONS -->
+        <div class="side-panel right-panel">
+            <div class="labeled-btn-group right-group">
+                <div class="labeled-btn right-lbtn" id="rbtn0">
+                    <span class="btn-arrow left-arrow">◄</span>
+                    <button class="hw-btn" id="btnR0"></button>
+                    <span class="btn-label" id="lblR0"></span>
+                </div>
+                <div class="labeled-btn right-lbtn" id="rbtn1">
+                    <span class="btn-arrow left-arrow">◄</span>
+                    <button class="hw-btn" id="btnR1"></button>
+                    <span class="btn-label" id="lblR1"></span>
+                </div>
+                <div class="labeled-btn right-lbtn" id="rbtn2">
+                    <span class="btn-arrow left-arrow">◄</span>
+                    <button class="hw-btn" id="btnR2"></button>
+                    <span class="btn-label" id="lblR2"></span>
+                </div>
+                <div class="labeled-btn right-lbtn" id="rbtn3">
+                    <span class="btn-arrow left-arrow">◄</span>
+                    <button class="hw-btn" id="btnR3"></button>
+                    <span class="btn-label" id="lblR3"></span>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /atm-mid -->
+
+    <!-- Slots row -->
+    <div class="slots-row">
+        <div class="slot-block">
+            <div class="slot-bar"></div>
+            <p>🔌 INSERT CARD</p>
+            <div class="blink-light"></div>
+        </div>
+        <div class="slot-block">
+            <div class="slot-bar"></div>
+            <p>💵 CASH DISPENSER</p>
+        </div>
+        <div class="slot-block">
+            <div class="slot-bar wide-slot"></div>
+            <p>🧾 RECEIPT PRINTER</p>
+        </div>
+    </div>
+
+    <!-- KEYPAD -->
+    <div class="keypad-area">
+        <p class="keypad-hint">▲ USE KEYPAD TO ENTER NUMBERS</p>
+        <div class="numpad">
+            <button class="nkey" data-v="1">1</button>
+            <button class="nkey" data-v="2">2</button>
+            <button class="nkey" data-v="3">3</button>
+            <button class="nkey action-key red" id="keyCancel">✕ CANCEL</button>
+
+            <button class="nkey" data-v="4">4</button>
+            <button class="nkey" data-v="5">5</button>
+            <button class="nkey" data-v="6">6</button>
+            <button class="nkey action-key amber" id="keyClear">⌫ CLEAR</button>
+
+            <button class="nkey" data-v="7">7</button>
+            <button class="nkey" data-v="8">8</button>
+            <button class="nkey" data-v="9">9</button>
+            <button class="nkey action-key green" id="keyEnter">✓ ENTER</button>
+
+            <div></div>
+            <button class="nkey" data-v="0">0</button>
+            <div></div>
+            <div></div>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
